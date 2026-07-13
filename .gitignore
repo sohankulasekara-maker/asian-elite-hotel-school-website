@@ -1,0 +1,10 @@
+# Internal QA screenshots (not part of the site)
+_qa_*.png
+
+# macOS
+.DS_Store
+
+# Editor
+.vscode/
+.idea/
+*.swp
