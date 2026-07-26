@@ -8,3 +8,7 @@ _qa_*.png
 .vscode/
 .idea/
 *.swp
+
+# Wyrm internal memory (contains cross-project notes — never publish)
+.wyrm/
+MEMORY.md
