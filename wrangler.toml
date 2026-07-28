@@ -1,0 +1,32 @@
+name = "asian-elite-hotel-school"
+main = "src/worker.js"
+compatibility_date = "2026-07-01"
+account_id = "ee443279bf1f4e6f3a1a039d615cd6f2"
+
+# The site itself is plain static files at the repo root; the worker only
+# intercepts /api/*. Everything else is served straight from assets.
+[assets]
+directory = "./"
+binding = "ASSETS"
+not_found_handling = "404-page"
+# The site is plain .html files and links to them by name. Without this,
+# static assets 307-redirects every /page.html to /page.
+html_handling = "none"
+# Assets are served by the worker rather than in front of it, so every
+# response carries the security headers and "/" maps to index.html.
+run_worker_first = true
+
+# Enquiries and registrations are written here before any notification is
+# attempted, so nothing depends on email being configured.
+[[kv_namespaces]]
+binding = "SUBMISSIONS"
+id = "f041bdd7faf14fc2a3e6031db2ed37ad"
+
+[observability]
+enabled = true
+
+# Secrets (set with `wrangler secret put <NAME>`), all optional:
+#   RESEND_API_KEY  – turns on email notification of each submission
+#   NOTIFY_EMAIL    – where those notifications go (the school's inbox)
+#   NOTIFY_FROM     – verified sender, e.g. "Asian Elite <web@asianelitehotelschool.lk>"
+#   ADMIN_TOKEN     – bearer token for GET /api/submissions

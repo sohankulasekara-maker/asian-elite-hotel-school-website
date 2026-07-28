@@ -1,108 +1,304 @@
-// ===== Asian Elite Hotel School — Site JS =====
-(function(){
+/* ============================================================
+   Asian Elite Hotel School — site behaviour
+   Reveals are CSS scroll-driven (see style.css §18); no observers here.
+   ============================================================ */
+
+/* ---------- Header + navigation ---------- */
+(function navigation(){
   const header = document.querySelector('.site-header');
   const toggle = document.querySelector('.nav-toggle');
-  const links  = document.querySelector('.nav-links');
+  const panel  = document.querySelector('.nav-links');
+  const scrim  = document.querySelector('.nav-scrim');
 
-  // Sticky header state
-  const onScroll = ()=>{
-    if(window.scrollY > 40) header.classList.add('scrolled');
-    else header.classList.remove('scrolled');
+  if (header) {
+    const onScroll = () => header.classList.toggle('scrolled', window.scrollY > 8);
+    addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+  }
+
+  if (!toggle || !panel) return;
+
+  const setOpen = (open) => {
+    toggle.setAttribute('aria-expanded', String(open));
+    panel.toggleAttribute('data-open', open);
+    scrim?.toggleAttribute('data-open', open);
+    document.body.style.overflow = open ? 'hidden' : '';
+    if (open) panel.querySelector('a')?.focus();
   };
-  window.addEventListener('scroll', onScroll, {passive:true});
-  onScroll();
 
-  // Mobile nav
-  if(toggle){
-    toggle.addEventListener('click', ()=>{
-      links.classList.toggle('open');
-      toggle.classList.toggle('open');
-    });
-    links.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{
-      links.classList.remove('open'); toggle.classList.remove('open');
-    }));
-  }
+  toggle.addEventListener('click', () =>
+    setOpen(toggle.getAttribute('aria-expanded') !== 'true'));
+  scrim?.addEventListener('click', () => { setOpen(false); toggle.focus(); });
+  panel.querySelectorAll('a').forEach(a =>
+    a.addEventListener('click', () => setOpen(false)));
 
-  // Scroll reveal
-  const io = new IntersectionObserver((entries)=>{
-    entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
-  },{threshold:.12});
-  document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+  addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
+      setOpen(false); toggle.focus();
+    }
+  });
 
-  // Animated counters
-  const counters = document.querySelectorAll('[data-count]');
-  if(counters.length){
-    const cio = new IntersectionObserver((entries)=>{
-      entries.forEach(e=>{
-        if(!e.isIntersecting) return;
-        const el = e.target, target = +el.dataset.count, suffix = el.dataset.suffix||'';
-        let n=0; const step = Math.max(1, target/60);
-        const tick=()=>{ n+=step; if(n>=target){el.textContent=target+suffix;} else {el.textContent=Math.floor(n)+suffix; requestAnimationFrame(tick);} };
-        tick(); cio.unobserve(el);
-      });
-    },{threshold:.5});
-    counters.forEach(c=>cio.observe(c));
-  }
+  // Close the panel if the viewport grows past the mobile breakpoint
+  matchMedia('(min-width: 761px)').addEventListener('change', (e) => {
+    if (e.matches) setOpen(false);
+  });
 })();
 
-// ===== Registration form =====
-function initRegForm(){
-  const form = document.getElementById('regForm');
-  if(!form) return;
-  const steps = Array.from(form.querySelectorAll('.fstep'));
-  const dots  = Array.from(document.querySelectorAll('.step-dot'));
-  const bar   = document.querySelector('.prog-fill');
-  let cur = 0;
+/* ---------- Counters ---------- */
+(function counters(){
+  const els = document.querySelectorAll('[data-count]');
+  if (!els.length) return;
 
-  const show = (i, scroll)=>{
-    steps.forEach((s,idx)=>s.classList.toggle('active', idx===i));
-    dots.forEach((d,idx)=>{
-      d.classList.toggle('active', idx===i);
-      d.classList.toggle('done', idx<i);
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const render = (el, v) => {
+    el.textContent = (el.dataset.prefix || '') + v + (el.dataset.suffix || '');
+  };
+
+  if (still || !('IntersectionObserver' in window)) {
+    els.forEach(el => render(el, +el.dataset.count));
+    return;
+  }
+
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (!entry.isIntersecting) return;
+      const el = entry.target;
+      io.unobserve(el);
+      const target = +el.dataset.count;
+      const started = performance.now();
+      const dur = 1100;
+      const frame = (now) => {
+        const p = Math.min(1, (now - started) / dur);
+        const eased = 1 - Math.pow(1 - p, 3);
+        render(el, Math.round(target * eased));
+        if (p < 1) requestAnimationFrame(frame);
+      };
+      requestAnimationFrame(frame);
     });
-    if(bar) bar.style.width = ((i)/(steps.length-1))*100 + '%';
-    cur = i;
-    if(scroll){
-      const top = form.getBoundingClientRect().top + window.scrollY - 110;
-      window.scrollTo({top, behavior:'smooth'});
+  }, { threshold: 0.4 });
+
+  els.forEach(el => { render(el, 0); io.observe(el); });
+})();
+
+/* ---------- Shared form helpers ---------- */
+const AE = {
+  emailOk: (v) => /^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(v),
+  // Sri Lankan mobile/land line, tolerant of spaces, dashes and +94
+  phoneOk: (v) => {
+    const d = v.replace(/[\s\-()]/g, '');
+    return /^(?:\+94|0)\d{9}$/.test(d);
+  },
+
+  setError(field, message) {
+    const input = field.querySelector('input, select, textarea');
+    const slot  = field.querySelector('.field-error');
+    if (!input) return;
+    if (message) {
+      input.setAttribute('aria-invalid', 'true');
+      if (slot) { slot.textContent = message; input.setAttribute('aria-describedby', slot.id); }
+    } else {
+      input.removeAttribute('aria-invalid');
+      if (slot) slot.textContent = '';
+    }
+  },
+
+  validate(scope) {
+    let firstBad = null;
+    scope.querySelectorAll('.field').forEach(field => {
+      const input = field.querySelector('input, select, textarea');
+      if (!input || input.type === 'hidden') return;
+
+      const value = (input.value || '').trim();
+      let message = '';
+
+      if (input.required && !value) {
+        message = 'This field is required.';
+      } else if (value && input.type === 'email' && !AE.emailOk(value)) {
+        message = 'Enter a valid email address.';
+      } else if (value && input.type === 'tel' && !AE.phoneOk(value)) {
+        message = 'Enter a valid Sri Lankan number, e.g. 077 730 5244.';
+      }
+
+      AE.setError(field, message);
+      if (message && !firstBad) firstBad = input;
+    });
+
+    // Required checkboxes live outside .field
+    scope.querySelectorAll('input[type=checkbox][required]').forEach(box => {
+      if (!box.checked && !firstBad) firstBad = box;
+    });
+
+    if (firstBad) {
+      firstBad.focus({ preventScroll: true });
+      firstBad.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    }
+    return !firstBad;
+  },
+
+  status(el, tone, message) {
+    if (!el) return;
+    el.dataset.tone = tone;
+    el.textContent = message;
+  },
+
+  async post(endpoint, payload) {
+    const res = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    let data = {};
+    try { data = await res.json(); } catch { /* non-JSON error page */ }
+    if (!res.ok || !data.ok) {
+      throw new Error(data.error || `Submission failed (${res.status}).`);
+    }
+    return data;
+  },
+
+  // WhatsApp fallback so an enquiry is never lost if the API is unreachable
+  whatsappHandoff(text) {
+    return 'https://wa.me/94777305244?text=' + encodeURIComponent(text);
+  }
+};
+
+/* ---------- Contact form ---------- */
+(function contactForm(){
+  const form = document.getElementById('contactForm');
+  if (!form) return;
+
+  const statusEl = form.querySelector('.form-status');
+  const submit   = form.querySelector('[type=submit]');
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!AE.validate(form)) {
+      AE.status(statusEl, 'error', 'Please correct the highlighted fields.');
+      return;
+    }
+
+    const payload = Object.fromEntries(new FormData(form).entries());
+    submit.setAttribute('aria-busy', 'true');
+    AE.status(statusEl, 'busy', 'Sending your message…');
+
+    try {
+      const data = await AE.post('/api/enquiry', payload);
+      form.hidden = true;
+      const done = document.getElementById('contactDone');
+      if (done) {
+        done.setAttribute('data-visible', '');
+        const ref = done.querySelector('[data-ref]');
+        if (ref) ref.textContent = data.ref;
+        done.focus();
+      }
+    } catch (err) {
+      const text =
+        `Enquiry from ${payload.name || 'a visitor'}\n` +
+        `Phone: ${payload.phone || '-'}\n` +
+        `Course: ${payload.course || '-'}\n\n${payload.message || ''}`;
+      AE.status(statusEl, 'error',
+        'We could not send that just now. Please call 077 730 5244, or ');
+      const link = document.createElement('a');
+      link.href = AE.whatsappHandoff(text);
+      link.className = 'link-rule';
+      link.textContent = 'send it on WhatsApp';
+      link.rel = 'noopener';
+      link.target = '_blank';
+      statusEl.appendChild(link);
+      console.error(err);
+    } finally {
+      submit.removeAttribute('aria-busy');
+    }
+  });
+})();
+
+/* ---------- Registration form (multi-step) ---------- */
+(function registerForm(){
+  const form = document.getElementById('regForm');
+  if (!form) return;
+
+  const steps    = [...form.querySelectorAll('.fstep')];
+  const markers  = [...document.querySelectorAll('.step')];
+  const statusEl = form.querySelector('.form-status');
+  const submit   = form.querySelector('[type=submit]');
+  let index = 0;
+
+  const show = (next, moveFocus) => {
+    index = Math.max(0, Math.min(next, steps.length - 1));
+    steps.forEach((s, i) => s.toggleAttribute('data-active', i === index));
+    markers.forEach((m, i) => {
+      m.dataset.state = i === index ? 'active' : (i < index ? 'done' : 'todo');
+      m.setAttribute('aria-current', i === index ? 'step' : 'false');
+    });
+    if (moveFocus) {
+      const heading = steps[index].querySelector('h3');
+      heading?.setAttribute('tabindex', '-1');
+      heading?.focus({ preventScroll: true });
+      form.scrollIntoView({ block: 'start', behavior: 'smooth' });
     }
   };
 
-  const validateStep = (i)=>{
-    let ok = true;
-    steps[i].querySelectorAll('input,select,textarea').forEach(f=>{
-      if(f.hasAttribute('required') && !f.value.trim()){
-        f.classList.add('err'); ok=false;
-      } else if(f.type==='email' && f.value && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.value)){
-        f.classList.add('err'); ok=false;
-      } else { f.classList.remove('err'); }
-    });
-    return ok;
-  };
+  form.querySelectorAll('[data-next]').forEach(btn =>
+    btn.addEventListener('click', () => {
+      if (AE.validate(steps[index])) { AE.status(statusEl, '', ''); show(index + 1, true); }
+      else AE.status(statusEl, 'error', 'Please correct the highlighted fields.');
+    }));
 
-  form.querySelectorAll('[data-next]').forEach(b=>b.addEventListener('click',()=>{
-    if(validateStep(cur)) show(Math.min(cur+1, steps.length-1), true);
-  }));
-  form.querySelectorAll('[data-prev]').forEach(b=>b.addEventListener('click',()=>show(Math.max(cur-1,0), true)));
-  form.querySelectorAll('input,select,textarea').forEach(f=>f.addEventListener('input',()=>f.classList.remove('err')));
+  form.querySelectorAll('[data-prev]').forEach(btn =>
+    btn.addEventListener('click', () => show(index - 1, true)));
 
-  // Course card selection -> radio
-  document.querySelectorAll('.pick-course').forEach(card=>{
-    card.addEventListener('click',()=>{
-      document.querySelectorAll('.pick-course').forEach(c=>c.classList.remove('sel'));
-      card.classList.add('sel');
-      const r = card.querySelector('input[type=radio]'); if(r) r.checked=true;
-    });
+  // Clear an error as soon as the visitor starts fixing it
+  form.addEventListener('input', (e) => {
+    const field = e.target.closest('.field');
+    if (field) AE.setError(field, '');
   });
 
-  form.addEventListener('submit',(e)=>{
+  // Keep the review panel honest
+  const courseOut = document.getElementById('reviewCourse');
+  form.querySelectorAll('input[name=course]').forEach(radio =>
+    radio.addEventListener('change', () => {
+      if (courseOut) courseOut.textContent = radio.value;
+    }));
+
+  form.addEventListener('submit', async (e) => {
     e.preventDefault();
-    if(!validateStep(cur)) return;
-    document.querySelector('.form-wrap').style.display='none';
-    document.querySelector('.form-success').style.display='block';
-    window.scrollTo({top: document.querySelector('.form-success').offsetTop-120, behavior:'smooth'});
+    if (!AE.validate(steps[index])) {
+      AE.status(statusEl, 'error', 'Please confirm the declaration to continue.');
+      return;
+    }
+
+    const payload = Object.fromEntries(new FormData(form).entries());
+    submit.setAttribute('aria-busy', 'true');
+    AE.status(statusEl, 'busy', 'Submitting your application…');
+
+    try {
+      const data = await AE.post('/api/register', payload);
+      document.querySelector('.form-panel').hidden = true;
+      const done = document.querySelector('.form-success');
+      done.setAttribute('data-visible', '');
+      const ref = done.querySelector('[data-ref]');
+      if (ref) ref.textContent = data.ref;
+      done.setAttribute('tabindex', '-1');
+      done.focus({ preventScroll: true });
+      done.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    } catch (err) {
+      const text =
+        `Registration — ${payload.course || 'course not set'}\n` +
+        `Name: ${payload.name || '-'}\nPhone: ${payload.phone || '-'}\n` +
+        `NIC: ${payload.nic || '-'}`;
+      AE.status(statusEl, 'error',
+        'We could not submit that just now. Please call 077 730 5244, or ');
+      const link = document.createElement('a');
+      link.href = AE.whatsappHandoff(text);
+      link.className = 'link-rule';
+      link.textContent = 'send it on WhatsApp';
+      link.rel = 'noopener';
+      link.target = '_blank';
+      statusEl.appendChild(link);
+      console.error(err);
+    } finally {
+      submit.removeAttribute('aria-busy');
+    }
   });
 
   show(0, false);
-}
-document.addEventListener('DOMContentLoaded', initRegForm);
+})();

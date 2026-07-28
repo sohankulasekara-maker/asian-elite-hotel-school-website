@@ -12,3 +12,8 @@ _qa_*.png
 # Wyrm internal memory (contains cross-project notes — never publish)
 .wyrm/
 MEMORY.md
+
+# Cloudflare
+.wrangler/
+.dev.vars
+node_modules/
