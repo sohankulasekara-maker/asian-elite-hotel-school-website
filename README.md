@@ -5,7 +5,7 @@ culinary training school in Colombo, Sri Lanka (Reg. No. P01/0912). Programmes i
 Professional Cookery, Bakery & Patisserie, Food & Beverage and Front Office, with
 placement at star class hotels.
 
-**Live:** https://asian-elite-hotel-school.fijigroup.workers.dev
+**Live:** https://asian-elite-hotel-school.ryansebastiane.workers.dev
 
 ## Pages
 | File | Page |

@@ -4,14 +4,22 @@
 
 | | |
 |---|---|
-| URL | https://asian-elite-hotel-school.fijigroup.workers.dev |
+| URL | https://asian-elite-hotel-school.ryansebastiane.workers.dev |
 | Platform | Cloudflare Worker with static assets |
-| Account | Sohan.kulasekara@gmail.com (`ee443279bf1f4e6f3a1a039d615cd6f2`) |
+| Account | Ghost Protocol — ryansebastiane@gmail.com (`30dd019ff046ded24a375882b4b630b5`) |
 | Worker | `asian-elite-hotel-school` |
-| KV namespace | `SUBMISSIONS` (`f041bdd7faf14fc2a3e6031db2ed37ad`) |
+| KV namespace | `AEHS_SUBMISSIONS` (`3e77cdba11c948939af937000b011eb1`) |
 
 The site is still plain static HTML/CSS/JS. Open `index.html` in a browser and
 it works exactly as before — the worker only intercepts `/api/*`.
+
+> It was briefly deployed to the `fijigroup` Cloudflare account, which gave it a
+> `*.fijigroup.workers.dev` address. The school has nothing to do with Fiji
+> Group, so it was moved to the Ghost Protocol account and the worker and its KV
+> namespace were deleted from `fijigroup`. Do not redeploy it there.
+>
+> This URL is a staging address either way. The end state is
+> `asianelitehotelschool.lk` — see the DNS section below.
 
 ## Deploying
 
@@ -46,7 +54,7 @@ it back to them when you call.
 ### Reading submissions
 
 ```bash
-curl https://asian-elite-hotel-school.fijigroup.workers.dev/api/submissions \
+curl https://asian-elite-hotel-school.ryansebastiane.workers.dev/api/submissions \
   -H "Authorization: Bearer $ADMIN_TOKEN"
 ```
 
