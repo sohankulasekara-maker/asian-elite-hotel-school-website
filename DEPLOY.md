@@ -94,11 +94,27 @@ message to 077 730 5244 rather than silently failing.
 **This is not done yet, and it needs a decision, because it touches the
 school's live email.**
 
-DNS currently sits at ClouDNS. The zone has a live `MX` record pointing at
-`mail.mymailportal.lk` — that is the school's mail and must not break.
+DNS sits at ClouDNS. Verified record set as of 2026-07-28:
 
-A Cloudflare Worker custom domain requires the zone's nameservers to be on
-Cloudflare. So the options are:
+| Record | Value |
+|---|---|
+| `NS` | `pns101–104.cloudns.net` |
+| `A` (apex) | none — the site has never been connected |
+| `www` | none |
+| `MX` | `0 mail.mymailportal.lk` → CNAMEs to `mail.postale.io` (AWS) |
+| `TXT` (apex) | `v=spf1 mx ~all` |
+| `_dmarc` | `v=DMARC1; p=none; rua=mailto:dmarc-reports@asianelitehotelschool.lk` |
+| DKIM | none found on the common selectors (default, mail, dkim, selector1/2, google, k1) |
+
+Mail is LK Domain Registry's bundled "Mymail" service, which is Postale.io
+underneath. Those four mail records are what must survive any migration.
+
+A Cloudflare Worker custom domain requires an active Cloudflare zone, and
+**CNAME (partial) setup — keeping ClouDNS as primary and proxying only some
+hostnames — needs a Business plan.** On Free or Pro, moving the nameservers to
+Cloudflare is the only way to serve this domain from Cloudflare. A
+non-Cloudflare domain also cannot simply CNAME to a Cloudflare one. So the
+options really are:
 
 **Option A — move the zone to Cloudflare (recommended).**
 1. Add `asianelitehotelschool.lk` as a site in the Cloudflare account.
@@ -116,6 +132,27 @@ not work** on that host, because the `/api/*` worker is not there.
 
 Option B is only worth doing as a stopgap. The whole point of this pass was to
 stop enquiries being lost, and Option B reintroduces that.
+
+### Sequence it around the mailbox
+
+LK Domain Registry emailed the domain contact on 2026-07-24 saying the domain is
+verified and the school must now **create the mailbox themselves** at
+`https://rs.domains.lk/myaccountlogin`. So the mailbox may not exist yet, which
+is why there is no DKIM record to find.
+
+Do it in this order:
+
+1. **School creates the mailbox first.** The registry warns the initial
+   username cannot be changed afterwards, so use a role address
+   (`info@`, `hello@`, `enquiries@`) rather than a person's name.
+2. **Re-check DNS afterwards** and capture whatever Postale publishes,
+   especially a DKIM selector. Migrating before this means migrating an
+   incomplete record set.
+3. **Then** move the nameservers, recreating MX, SPF, DMARC and DKIM exactly.
+4. Attach the Worker custom domain and re-test mail in both directions.
+
+That mailbox is also the right value for `NOTIFY_EMAIL`, which is what switches
+on enquiry alerts for the forms. The two open items close together.
 
 ## Things worth knowing
 
