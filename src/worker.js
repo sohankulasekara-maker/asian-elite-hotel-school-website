@@ -208,7 +208,7 @@ export default {
             'course', 'schedule', 'education', 'experience', 'source', 'notes',
             'declaration', 'marketing'
           ],
-          required: ['name', 'nic', 'dob', 'phone', 'address', 'course', 'education', 'declaration']
+          required: ['name', 'nic', 'dob', 'phone', 'address', 'course', 'declaration']
         });
       }
 

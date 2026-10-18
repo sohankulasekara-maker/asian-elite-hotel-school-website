@@ -262,7 +262,7 @@ const AE = {
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     if (!AE.validate(steps[index])) {
-      AE.status(statusEl, 'error', 'Please confirm the declaration to continue.');
+      AE.status(statusEl, 'error', 'Please complete the highlighted fields and confirm the declaration.');
       return;
     }
 
