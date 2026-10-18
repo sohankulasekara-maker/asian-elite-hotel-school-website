@@ -247,6 +247,7 @@ h1,h2,h3,h4{line-height:1.12;font-weight:800;letter-spacing:-.02em;color:var(--n
 .review-box .ri b{color:var(--ink);font-weight:600;}
 .consent{display:flex;gap:12px;align-items:flex-start;margin-top:20px;font-size:14px;color:var(--muted);}
 .consent input{width:20px;height:20px;margin-top:2px;flex-shrink:0;accent-color:var(--teal);}
+.consent input.err{outline:2px solid #e2452f;outline-offset:2px;}
 .form-success{display:none;max-width:620px;margin:0 auto;text-align:center;background:#fff;border-radius:22px;box-shadow:var(--shadow);padding:60px 40px;border:1px solid var(--line);}
 .form-success .sx{width:90px;height:90px;border-radius:50%;background:linear-gradient(135deg,#22b07d,#159b6a);display:flex;align-items:center;justify-content:center;margin:0 auto 26px;}
 .form-success .sx svg{width:46px;height:46px;stroke:#fff;stroke-width:3;}

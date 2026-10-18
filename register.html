@@ -4,7 +4,7 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <title>Register — Asian Elite Hotel School</title>
-<meta name="description" content="Apply for the July intake. Register online for NVQ Level 3/4 hospitality courses at Asian Elite Hotel School, Colombo."/>
+<meta name="description" content="Register online for hospitality courses at Asian Elite Hotel School, Colombo."/>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css?v=3"/>
@@ -34,8 +34,8 @@
   <div class="hero-overlay"></div>
   <div class="container">
     <div class="breadcrumb"><a href="index.html">Home</a> &nbsp;/&nbsp; Register</div>
-    <h1>Apply for the July Intake</h1>
-    <p>Complete the form below and our team will call you to confirm your seat. It takes about three minutes.</p>
+    <h1>Apply Now</h1>
+    <p>Complete the form below and our team will call you to confirm your seat. It takes about a minute.</p>
   </div>
 </section>
 
@@ -46,22 +46,13 @@
       <div class="form-wrap">
         <div class="form-head">
           <h2>Student Registration</h2>
-          <p>2026 July Intake · NVQ Level 3/4 Programs</p>
-        </div>
-
-        <div class="progress">
-          <div class="prog-track"></div><div class="prog-fill"></div>
-          <div class="step-dot active"><div class="num">1</div><div class="lbl">Personal</div></div>
-          <div class="step-dot"><div class="num">2</div><div class="lbl">Course</div></div>
-          <div class="step-dot"><div class="num">3</div><div class="lbl">Background</div></div>
-          <div class="step-dot"><div class="num">4</div><div class="lbl">Confirm</div></div>
+          <p>Our team will call you to confirm your seat.</p>
         </div>
 
         <form id="regForm" class="form-body" novalidate>
-          <!-- STEP 1 -->
           <div class="fstep active">
             <h3>Personal Details</h3>
-            <p class="hint">Tell us who you are. All fields marked with * are required.</p>
+            <p class="hint">Tell us who you are and which course you would like to join. All fields marked with * are required.</p>
             <div class="field-grid">
               <div class="field"><label>Full Name <span class="req">*</span></label><input type="text" name="name" placeholder="e.g. Nimal Perera" required></div>
               <div class="field"><label>National ID / NIC <span class="req">*</span></label><input type="text" name="nic" placeholder="NIC number" required></div>
@@ -70,65 +61,10 @@
               <div class="field"><label>Phone / WhatsApp <span class="req">*</span></label><input type="tel" name="phone" placeholder="07X XXX XXXX" required></div>
               <div class="field"><label>Email Address</label><input type="email" name="email" placeholder="you@example.com"></div>
               <div class="field full"><label>Home Address <span class="req">*</span></label><input type="text" name="address" placeholder="Street, City" required></div>
+              <div class="field full"><label>Course Applying For <span class="req">*</span></label><select name="course" required><option value="">Select a course</option><option>Professional Cookery</option><option>Bakery &amp; Patisserie</option><option>Food &amp; Beverage</option><option>Front Office</option></select></div>
             </div>
-            <div class="form-nav"><div class="spacer"></div><button type="button" class="btn btn-primary" data-next>Continue →</button></div>
-          </div>
-
-          <!-- STEP 2 -->
-          <div class="fstep">
-            <h3>Choose Your Course</h3>
-            <p class="hint">Select the program you want to enrol in for the July intake.</p>
-            <div class="pick-grid">
-              <label class="pick-course sel">
-                <input type="radio" name="course" value="Professional Cookery" checked>
-                <div class="pc-ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M8 3v6M12 3v6M16 3v4a2 2 0 0 1-2 2M6 9h12M7 9v12M17 9v12"/></svg></div>
-                <div><b>Professional Cookery</b><span>NVQ 3/4 · 3 Months</span></div>
-              </label>
-              <label class="pick-course">
-                <input type="radio" name="course" value="Bakery & Patisserie">
-                <div class="pc-ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M4 21h16M5 21V11a7 7 0 0 1 14 0v10M9 11V8M15 11V8"/></svg></div>
-                <div><b>Bakery & Patisserie</b><span>NVQ 3/4 · 3 Months</span></div>
-              </label>
-              <label class="pick-course">
-                <input type="radio" name="course" value="Food & Beverage">
-                <div class="pc-ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M3 2v7c0 1.1.9 2 2 2h0a2 2 0 0 0 2-2V2M5 2v20M15 2v20M15 9h4a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2h0"/></svg></div>
-                <div><b>Food & Beverage</b><span>Foundation Level</span></div>
-              </label>
-              <label class="pick-course">
-                <input type="radio" name="course" value="Front Office">
-                <div class="pc-ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M3 21h18M5 21V7l8-4 8 4v14M9 9h.01M9 13h.01M9 17h.01"/></svg></div>
-                <div><b>Front Office</b><span>Foundation Level</span></div>
-              </label>
-            </div>
-            <div class="field" style="margin-top:18px"><label>Preferred Schedule</label><select name="schedule"><option>Full Time (Weekdays)</option><option>Weekend Program</option></select></div>
-            <div class="form-nav"><button type="button" class="btn btn-outline" data-prev>← Back</button><div class="spacer"></div><button type="button" class="btn btn-primary" data-next>Continue →</button></div>
-          </div>
-
-          <!-- STEP 3 -->
-          <div class="fstep">
-            <h3>Education & Background</h3>
-            <p class="hint">A little about your studies so far. This helps us guide you.</p>
-            <div class="field-grid">
-              <div class="field"><label>Highest Education <span class="req">*</span></label><select name="education" required><option value="">Select</option><option>Below O/L</option><option>O/L</option><option>A/L</option><option>Diploma</option><option>Degree</option></select></div>
-              <div class="field"><label>Any Work Experience?</label><select name="experience"><option>None</option><option>Less than 1 year</option><option>1 to 3 years</option><option>More than 3 years</option></select></div>
-              <div class="field full"><label>How did you hear about us?</label><select name="source"><option>Facebook / Instagram</option><option>Friend or Family</option><option>Google Search</option><option>Walk in</option><option>Other</option></select></div>
-              <div class="field full"><label>Questions or Notes</label><textarea name="notes" placeholder="Anything you would like us to know"></textarea></div>
-            </div>
-            <div class="form-nav"><button type="button" class="btn btn-outline" data-prev>← Back</button><div class="spacer"></div><button type="button" class="btn btn-primary" data-next>Review →</button></div>
-          </div>
-
-          <!-- STEP 4 -->
-          <div class="fstep">
-            <h3>Review & Submit</h3>
-            <p class="hint">Confirm your details. Our team will call you to finalise payment and your seat.</p>
-            <div class="review-box">
-              <div class="ri"><span>Course</span><b id="r-course">Professional Cookery</b></div>
-              <div class="ri"><span>Intake</span><b>July 2026</b></div>
-              <div class="ri"><span>Duration</span><b>3 Months</b></div>
-              <div class="ri"><span>Certification</span><b>NVQ Level 3/4</b></div>
-            </div>
-            <label class="consent"><input type="checkbox" required> I confirm the information provided is accurate and I agree to be contacted by Asian Elite Hotel School regarding my application.</label>
-            <div class="form-nav"><button type="button" class="btn btn-outline" data-prev>← Back</button><div class="spacer"></div><button type="submit" class="btn btn-gold">Submit Application</button></div>
+            <label class="consent"><input type="checkbox" name="consent" required> I confirm the information provided is accurate and I agree to be contacted by Asian Elite Hotel School regarding my application.</label>
+            <div class="form-nav"><div class="spacer"></div><button type="submit" class="btn btn-gold">Submit Application</button></div>
           </div>
         </form>
       </div>
@@ -178,11 +114,5 @@
 </footer>
 
 <script src="js/main.js"></script>
-<script>
-// live update review course
-document.querySelectorAll('input[name=course]').forEach(r=>r.addEventListener('change',()=>{
-  document.getElementById('r-course').textContent=r.value;
-}));
-</script>
 </body>
 </html>

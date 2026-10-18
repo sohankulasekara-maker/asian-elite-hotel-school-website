@@ -71,7 +71,8 @@ function initRegForm(){
   const validateStep = (i)=>{
     let ok = true;
     steps[i].querySelectorAll('input,select,textarea').forEach(f=>{
-      if(f.hasAttribute('required') && !f.value.trim()){
+      const isMissing = f.type==='checkbox' ? !f.checked : !f.value.trim();
+      if(f.hasAttribute('required') && isMissing){
         f.classList.add('err'); ok=false;
       } else if(f.type==='email' && f.value && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.value)){
         f.classList.add('err'); ok=false;
