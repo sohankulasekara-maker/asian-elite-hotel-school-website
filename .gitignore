@@ -17,3 +17,4 @@ MEMORY.md
 .wrangler/
 .dev.vars
 node_modules/
+.vercel

@@ -1,0 +1,23 @@
+# Everything here is excluded from the deployed asset bundle.
+# Anything not listed is publicly fetchable, so keep this exhaustive.
+
+.git
+.gitignore
+.assetsignore
+.vercelignore
+.dev.vars
+.wrangler
+node_modules
+src
+wrangler.toml
+wrangler.jsonc
+package.json
+package-lock.json
+README.md
+DEPLOY.md
+CNAME
+
+# Source photography — the site serves the generated .webp variants
+assets/original
+*.jpg
+*.jpeg
