@@ -123,9 +123,11 @@ const AE = {
       if (message && !firstBad) firstBad = input;
     });
 
-    // Required checkboxes live outside .field
+    // Required checkboxes live outside .field, so they carry the flag themselves
     scope.querySelectorAll('input[type=checkbox][required]').forEach(box => {
-      if (!box.checked && !firstBad) firstBad = box;
+      if (box.checked) { box.removeAttribute('aria-invalid'); return; }
+      box.setAttribute('aria-invalid', 'true');
+      if (!firstBad) firstBad = box;
     });
 
     if (firstBad) {
@@ -211,60 +213,36 @@ const AE = {
   });
 })();
 
-/* ---------- Registration form (multi-step) ---------- */
+/* ---------- Registration form (one step) ---------- */
 (function registerForm(){
   const form = document.getElementById('regForm');
   if (!form) return;
 
-  const steps    = [...form.querySelectorAll('.fstep')];
-  const markers  = [...document.querySelectorAll('.step')];
   const statusEl = form.querySelector('.form-status');
   const submit   = form.querySelector('[type=submit]');
-  let index = 0;
-
-  const show = (next, moveFocus) => {
-    index = Math.max(0, Math.min(next, steps.length - 1));
-    steps.forEach((s, i) => s.toggleAttribute('data-active', i === index));
-    markers.forEach((m, i) => {
-      m.dataset.state = i === index ? 'active' : (i < index ? 'done' : 'todo');
-      m.setAttribute('aria-current', i === index ? 'step' : 'false');
-    });
-    if (moveFocus) {
-      const heading = steps[index].querySelector('h3');
-      heading?.setAttribute('tabindex', '-1');
-      heading?.focus({ preventScroll: true });
-      form.scrollIntoView({ block: 'start', behavior: 'smooth' });
-    }
-  };
-
-  form.querySelectorAll('[data-next]').forEach(btn =>
-    btn.addEventListener('click', () => {
-      if (AE.validate(steps[index])) { AE.status(statusEl, '', ''); show(index + 1, true); }
-      else AE.status(statusEl, 'error', 'Please correct the highlighted fields.');
-    }));
-
-  form.querySelectorAll('[data-prev]').forEach(btn =>
-    btn.addEventListener('click', () => show(index - 1, true)));
+  let askedToFix = false;
 
   // Clear an error as soon as the visitor starts fixing it
   form.addEventListener('input', (e) => {
     const field = e.target.closest('.field');
     if (field) AE.setError(field, '');
+    else if (e.target.type === 'checkbox') e.target.removeAttribute('aria-invalid');
+    // Once nothing is flagged, the "fix the highlighted fields" line is stale.
+    // A failed submission's message (and its WhatsApp link) is left alone.
+    if (askedToFix && !form.querySelector('[aria-invalid="true"]')) {
+      askedToFix = false;
+      AE.status(statusEl, '', '');
+    }
   });
-
-  // Keep the review panel honest
-  const courseOut = document.getElementById('reviewCourse');
-  form.querySelectorAll('input[name=course]').forEach(radio =>
-    radio.addEventListener('change', () => {
-      if (courseOut) courseOut.textContent = radio.value;
-    }));
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
-    if (!AE.validate(steps[index])) {
+    if (!AE.validate(form)) {
       AE.status(statusEl, 'error', 'Please complete the highlighted fields and confirm the declaration.');
+      askedToFix = true;
       return;
     }
+    askedToFix = false;
 
     const payload = Object.fromEntries(new FormData(form).entries());
     submit.setAttribute('aria-busy', 'true');
@@ -282,7 +260,7 @@ const AE = {
       done.scrollIntoView({ block: 'start', behavior: 'smooth' });
     } catch (err) {
       const text =
-        `Registration — ${payload.course || 'course not set'}\n` +
+        `Registration: ${payload.course || 'course not set'}\n` +
         `Name: ${payload.name || '-'}\nPhone: ${payload.phone || '-'}\n` +
         `NIC: ${payload.nic || '-'}`;
       AE.status(statusEl, 'error',
@@ -299,6 +277,4 @@ const AE = {
       submit.removeAttribute('aria-busy');
     }
   });
-
-  show(0, false);
 })();

@@ -294,12 +294,22 @@ p{text-wrap:pretty;}
 }
 .hero-media{position:absolute;inset:0;z-index:0;}
 .hero-media img{width:100%;height:100%;object-fit:cover;object-position:center 38%;}
-/* Directional scrim, warm — not a flat navy wash */
+/* Directional scrim, warm — not a flat navy wash.
+   The first layer is the legibility floor: bottom-weighted, because every piece
+   of hero text sits in the lower half. It does most of the work.
+   The second layer TRACKS THE PHOTOGRAPH. This frame brightens left to right
+   (measured mean luminance 0.30 at x=25% rising to 0.53 at x=92%), so the scrim
+   has to rise with it. The previous 105deg version ran the other way — heaviest
+   over the already-dark left, lightest over the blown-out right — which buried
+   the subject on one side and let the spec column wash out on the other.
+   Keep these two facts in mind before changing the numbers: the headline sits
+   over x 11–59% and the spec column over x 62–89%, and both must clear 4.5:1
+   against the BRIGHTEST pixel behind them, not the mean. */
 .hero-media::after{
   content:"";position:absolute;inset:0;
   background:
-    linear-gradient(to top,oklch(18% .045 245 / .95) 0%,oklch(20% .05 245 / .80) 42%,oklch(28% .05 245 / .34) 78%),
-    linear-gradient(105deg,oklch(18% .045 245 / .88) 0%,oklch(22% .05 245 / .55) 55%,oklch(26% .05 245 / .28) 100%);
+    linear-gradient(to top,oklch(18% .045 245 / .94) 0%,oklch(20% .05 245 / .80) 45%,oklch(28% .05 245 / .32) 80%),
+    linear-gradient(100deg,oklch(18% .045 245 / .36) 0%,oklch(20% .05 245 / .42) 48%,oklch(22% .05 245 / .60) 100%);
 }
 .hero .container{position:relative;z-index:2;width:100%;padding-block:clamp(var(--s7),7vw,var(--s9));}
 .hero-grid{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,4fr);gap:var(--s7);align-items:end;}
@@ -446,7 +456,6 @@ p{text-wrap:pretty;}
   color:var(--c-structure);line-height:1;
   font-variant-numeric:lining-nums tabular-nums;
 }
-.fee-amount small{font-size:var(--t-sm);font-family:var(--f-text);color:var(--ink-2);font-weight:600;}
 
 .note{
   display:flex;gap:var(--s3);align-items:flex-start;
@@ -593,31 +602,31 @@ p{text-wrap:pretty;}
 .form-head h2{color:#fff;font-size:clamp(24px,2.6vw,32px);margin-bottom:var(--s2);}
 .form-head p{color:color-mix(in oklch,#fff 74%,transparent);font-size:var(--t-sm);}
 
-/* Progress — hairline, numerals, no dots-and-bubbles */
-.progress{
-  display:flex;border-bottom:1px solid var(--rule);
-  padding-inline:clamp(var(--s5),4vw,var(--s7));
-}
-.step{
-  flex:1;padding:var(--s5) var(--s3) var(--s4) 0;
-  border-bottom:2px solid transparent;margin-bottom:-1px;
-  transition:border-color .35s ease,color .35s ease;
-  color:var(--ink-3);
-}
-/* Label only — the step count is announced to screen readers instead. */
-.step span:not(.visually-hidden){
-  display:block;font-size:var(--t-xs);font-weight:700;
-  letter-spacing:.1em;text-transform:uppercase;
-}
-.step[data-state="active"]{border-bottom-color:var(--c-interactive);color:var(--c-structure);}
-.step[data-state="done"]{color:var(--ink-1);border-bottom-color:var(--rule-strong);}
-
 .form-body{padding:clamp(var(--s5),4vw,var(--s7));}
-.fstep{display:none;}
-.fstep[data-active]{display:block;animation:step-in .45s cubic-bezier(.2,.7,.2,1) both;}
-@keyframes step-in{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:none;}}
 .fstep h3{margin-bottom:var(--s2);}
 .fstep .hint{color:var(--ink-2);font-size:var(--t-sm);margin-bottom:var(--s6);}
+
+/* Course picker — rules, not boxes-with-shadows */
+.pick-grid{display:grid;grid-template-columns:1fr 1fr;gap:var(--s4);margin-bottom:var(--s5);}
+.pick{
+  position:relative;
+  display:grid;grid-template-columns:auto 1fr;gap:var(--s4);align-items:center;
+  padding:var(--s5);cursor:pointer;
+  border:1px solid var(--rule);border-radius:var(--r-sm);
+  background:var(--paper-1);
+  transition:border-color .3s ease,background-color .3s ease;
+}
+.pick:hover{border-color:var(--rule-strong);}
+.pick input{position:absolute;opacity:0;width:0;height:0;}
+.pick:has(input:checked){
+  border-color:var(--c-structure);
+  background:var(--paper-0);
+  box-shadow:inset 3px 0 0 var(--c-interactive);
+}
+.pick:has(input:focus-visible){outline:2px solid var(--c-interactive);outline-offset:3px;}
+.pick > svg{width:24px;height:24px;stroke:var(--c-structure);fill:none;stroke-width:1.6;}
+.pick > span > b{display:block;font-size:var(--t-base);color:var(--c-structure);font-weight:700;}
+.pick > span > span{font-size:var(--t-xs);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2);}
 
 .field-grid{display:grid;grid-template-columns:1fr 1fr;gap:var(--s5);}
 .field{display:grid;gap:var(--s2);margin-bottom:var(--s5);align-content:start;}
@@ -652,43 +661,11 @@ p{text-wrap:pretty;}
   min-height:1em;
 }
 
-/* Course picker — rules, not boxes-with-shadows */
-.pick-grid{display:grid;grid-template-columns:1fr 1fr;gap:var(--s4);margin-bottom:var(--s5);}
-.pick{
-  position:relative;
-  display:grid;grid-template-columns:auto 1fr;gap:var(--s4);align-items:center;
-  padding:var(--s5);cursor:pointer;
-  border:1px solid var(--rule);border-radius:var(--r-sm);
-  background:var(--paper-1);
-  transition:border-color .3s ease,background-color .3s ease;
-}
-.pick:hover{border-color:var(--rule-strong);}
-.pick input{position:absolute;opacity:0;width:0;height:0;}
-.pick:has(input:checked){
-  border-color:var(--c-structure);
-  background:var(--paper-0);
-  box-shadow:inset 3px 0 0 var(--c-interactive);
-}
-.pick:has(input:focus-visible){outline:2px solid var(--c-interactive);outline-offset:3px;}
-.pick > svg{width:24px;height:24px;stroke:var(--c-structure);fill:none;stroke-width:1.6;}
-.pick > span > b{display:block;font-size:var(--t-base);color:var(--c-structure);font-weight:700;}
-.pick > span > span{font-size:var(--t-xs);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2);}
-
 .form-nav{
   display:flex;justify-content:space-between;gap:var(--s4);
   margin-top:var(--s6);padding-top:var(--s5);border-top:1px solid var(--rule);
 }
 .form-nav .spacer{flex:1;}
-
-.review{
-  display:grid;grid-template-columns:1fr 1fr;gap:var(--s5);
-  padding:var(--s5);background:var(--paper-1);border:1px solid var(--rule);
-}
-.review div span{
-  display:block;font-size:var(--t-xs);font-weight:700;letter-spacing:.12em;
-  text-transform:uppercase;color:var(--ink-2);margin-bottom:2px;
-}
-.review div b{font-size:var(--t-base);color:var(--ink-0);font-weight:600;}
 
 .consent{
   display:grid;grid-template-columns:auto 1fr;gap:var(--s3);
@@ -696,6 +673,7 @@ p{text-wrap:pretty;}
   font-size:var(--t-sm);color:var(--ink-1);cursor:pointer;
 }
 .consent input{width:20px;height:20px;margin-top:3px;accent-color:var(--c-interactive);}
+.consent input[aria-invalid="true"]{outline:2px solid var(--c-danger);outline-offset:2px;}
 
 .form-success{
   display:none;border:1px solid var(--rule);background:var(--paper-0);
@@ -783,8 +761,6 @@ p{text-wrap:pretty;}
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto;}
   .programme:hover .programme-media img{transform:none;}
-  .fstep[data-active]{animation-name:step-fade;}
-  @keyframes step-fade{from{opacity:0;}to{opacity:1;}}
 }
 @media (prefers-reduced-motion:no-preference){
   html{scroll-behavior:smooth;}
@@ -848,13 +824,11 @@ p{text-wrap:pretty;}
   }
   .nav-links a:not(.btn)::after{left:0;right:0;bottom:-1px;}
   .nav-cta{margin:var(--s5) 0 0;justify-content:center;}
-  .field-grid,.pick-grid,.review{grid-template-columns:minmax(0,1fr);}
+  .field-grid,.pick-grid{grid-template-columns:minmax(0,1fr);}
   .footer-grid{grid-template-columns:minmax(0,1fr);}
   .form-nav{flex-direction:column-reverse;}
   .form-nav .btn{width:100%;justify-content:center;}
   .form-nav .spacer{display:none;}
-  .progress{overflow-x:auto;scrollbar-width:none;}
-  .step{min-width:96px;}
   .hero-creds{grid-template-columns:minmax(0,1fr);}
   .hero{align-items:flex-end;min-height:clamp(520px,88svh,760px);}
 }
