@@ -2,7 +2,7 @@
 
 Website for **Asian Elite Hotel School**, a TVEC-registered hospitality and
 culinary training school in Colombo, Sri Lanka (Reg. No. P01/0912). Programmes in
-Professional Cookery, Bakery & Patisserie, Food & Beverage and Front Office, with
+Professional Cookery, Bakery & Patisserie and the Multitask TVEC Course, with
 placement at star class hotels.
 
 **Live:** https://asian-elite-hotel-school.ryansebastiane.workers.dev

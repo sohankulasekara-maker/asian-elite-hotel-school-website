@@ -366,7 +366,7 @@ p{text-wrap:pretty;}
 
 /* ---------- 9. Stat band — edge to edge, rules only ---------- */
 .stat-band{
-  display:grid;grid-template-columns:repeat(4,1fr);
+  display:grid;grid-template-columns:repeat(3,1fr);
   border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);
 }
 .stat{padding:var(--s7) var(--s5) var(--s7) 0;border-right:1px solid var(--rule);}
@@ -608,6 +608,9 @@ p{text-wrap:pretty;}
 
 /* Course picker — rules, not boxes-with-shadows */
 .pick-grid{display:grid;grid-template-columns:1fr 1fr;gap:var(--s4);margin-bottom:var(--s5);}
+/* Three courses: a single column of full-width cards. The form column is too
+   narrow for three across, and two-plus-one leaves a gap. */
+.pick-grid--3{grid-template-columns:minmax(0,1fr);}
 .pick{
   position:relative;
   display:grid;grid-template-columns:auto 1fr;gap:var(--s4);align-items:center;
@@ -779,7 +782,7 @@ p{text-wrap:pretty;}
 @media (max-width:1080px){
   .hero-grid{grid-template-columns:minmax(0,1fr);gap:var(--s6);}
   .hero-creds{
-    grid-template-columns:repeat(3,1fr);
+    grid-template-columns:repeat(2,1fr);
     border-left:none;border-top:1px solid var(--rule-light);
     padding-left:0;padding-top:var(--s5);gap:var(--s4);
   }
@@ -794,7 +797,8 @@ p{text-wrap:pretty;}
   .split{grid-template-columns:minmax(0,1fr);}
   .split-media img{aspect-ratio:4/3;}
   .contact-grid{grid-template-columns:minmax(0,1fr);}
-  .stat-band{grid-template-columns:minmax(0,1fr) minmax(0,1fr);}
+  /* Three stats: keep them on one row, so none is left alone on a second. */
+  .stat-band{grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s3);}
   .stat{border-right:none;padding-right:0;border-bottom:1px solid var(--rule);}
   .stat:nth-child(odd){border-right:1px solid var(--rule);padding-right:var(--s5);}
   .stat:nth-last-child(-n+2){border-bottom:none;}
