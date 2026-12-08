@@ -5,6 +5,8 @@
 .gitignore
 .assetsignore
 .dev.vars
+.vercel
+.vercelignore
 .wrangler
 node_modules
 src

@@ -1,7 +1,13 @@
 name = "asian-elite-hotel-school"
 main = "src/worker.js"
 compatibility_date = "2026-07-01"
-account_id = "30dd019ff046ded24a375882b4b630b5"
+account_id = "ee443279bf1f4e6f3a1a039d615cd6f2"
+
+# The live site. Both hostnames are custom domains on this worker.
+routes = [
+  { pattern = "asianelitehotelschool.lk", custom_domain = true },
+  { pattern = "www.asianelitehotelschool.lk", custom_domain = true }
+]
 
 # The site itself is plain static files at the repo root; the worker only
 # intercepts /api/*. Everything else is served straight from assets.
@@ -20,7 +26,7 @@ run_worker_first = true
 # attempted, so nothing depends on email being configured.
 [[kv_namespaces]]
 binding = "SUBMISSIONS"
-id = "3e77cdba11c948939af937000b011eb1"
+id = "49146c14d09f4dec9e122fedc62243b0"
 
 [observability]
 enabled = true

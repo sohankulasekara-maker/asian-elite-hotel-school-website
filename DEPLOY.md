@@ -4,22 +4,18 @@
 
 | | |
 |---|---|
-| URL | https://asian-elite-hotel-school.ryansebastiane.workers.dev |
-| Platform | Cloudflare Worker with static assets |
-| Account | Ghost Protocol — ryansebastiane@gmail.com (`30dd019ff046ded24a375882b4b630b5`) |
+| URL | https://asianelitehotelschool.lk (and `www.`) |
+| Platform | Cloudflare Worker with static assets, custom domains on the worker |
+| Account | Sohan's own Cloudflare account (`ee443279bf1f4e6f3a1a039d615cd6f2`); Ghost Protocol is an invited member |
 | Worker | `asian-elite-hotel-school` |
-| KV namespace | `AEHS_SUBMISSIONS` (`3e77cdba11c948939af937000b011eb1`) |
+| KV namespace | `AEHS_SUBMISSIONS` (`49146c14d09f4dec9e122fedc62243b0`) |
+
+Verified 9 Dec 2026 with `wrangler whoami` and the Cloudflare API. The DNS
+section further down is history: the zone moved to Cloudflare on 29 Jul 2026.
+The Wrangler login cannot purge the cache; a deploy replaces the pages anyway.
 
 The site is still plain static HTML/CSS/JS. Open `index.html` in a browser and
 it works exactly as before — the worker only intercepts `/api/*`.
-
-> It was briefly deployed to the `fijigroup` Cloudflare account, which gave it a
-> `*.fijigroup.workers.dev` address. The school has nothing to do with Fiji
-> Group, so it was moved to the Ghost Protocol account and the worker and its KV
-> namespace were deleted from `fijigroup`. Do not redeploy it there.
->
-> This URL is a staging address either way. The end state is
-> `asianelitehotelschool.lk` — see the DNS section below.
 
 ## Deploying
 

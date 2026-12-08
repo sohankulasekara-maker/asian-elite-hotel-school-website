@@ -42,8 +42,7 @@ const isPhone = (v) => /^(?:\+94|0)\d{9}$/.test(v.replace(/[\s\-()]/g, ''));
 
 const FIELD_LIMITS = {
   name: 120, nic: 40, dob: 20, gender: 40, phone: 40, email: 160, address: 300,
-  course: 80, schedule: 60, education: 60, experience: 60, source: 60,
-  notes: 2000, message: 2000, declaration: 10, marketing: 10
+  course: 80, message: 2000, declaration: 10
 };
 
 function clean(raw, keys) {
@@ -205,8 +204,7 @@ export default {
           subject: 'Student registration',
           fields: [
             'name', 'nic', 'dob', 'gender', 'phone', 'email', 'address',
-            'course', 'schedule', 'education', 'experience', 'source', 'notes',
-            'declaration', 'marketing'
+            'course', 'declaration'
           ],
           required: ['name', 'nic', 'dob', 'phone', 'address', 'course', 'declaration']
         });
